@@ -1,0 +1,83 @@
+name: Addon Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: addon-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute release version
+        id: version
+        run: |
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          TAG_NAME="v${VERSION_NAME}"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release jar
+        run: ./gradlew clean build --no-daemon
+
+      - name: Prepare release asset (main jar only)
+        id: asset
+        run: |
+          MAIN_JAR=$(find build/libs -maxdepth 1 -type f -name "*.jar" \
+            ! -name "*-sources.jar" \
+            ! -name "*-dev.jar" \
+            ! -name "*-javadoc.jar" \
+            -printf "%T@ %p\n" | sort -nr | head -n1 | cut -d' ' -f2-)
+
+          if [ -z "$MAIN_JAR" ] || [ ! -f "$MAIN_JAR" ]; then
+            echo "Main jar not found."
+            ls -la build/libs || true
+            exit 1
+          fi
+
+          ARCHIVE_BASE_NAME=$(grep -E '^archives_base_name=' gradle.properties | head -n1 | cut -d'=' -f2- | tr -d '\r')
+          if [ -z "$ARCHIVE_BASE_NAME" ]; then
+            ARCHIVE_BASE_NAME="6b6tkitbot"
+          fi
+
+          RELEASE_JAR="${ARCHIVE_BASE_NAME}-${{ steps.version.outputs.version_name }}.jar"
+          cp "$MAIN_JAR" "$GITHUB_WORKSPACE/$RELEASE_JAR"
+          echo "jar_name=$RELEASE_JAR" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: addon-release
+          path: ${{ steps.asset.outputs.jar_name }}
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          name: ${{ steps.version.outputs.tag_name }}
+          files: ${{ steps.asset.outputs.jar_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true

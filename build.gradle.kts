@@ -1,3 +1,5 @@
+import org.gradle.api.file.DuplicatesStrategy
+
 plugins {
     alias(libs.plugins.fabric.loom)
 }
@@ -27,6 +29,7 @@ dependencies {
 
     // Meteor
     modImplementation(libs.meteor.client)
+    implementation(libs.okio)
 }
 
 tasks {
@@ -46,11 +49,19 @@ tasks {
     }
 
     jar {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        isZip64 = true
         inputs.property("archivesName", project.base.archivesName.get())
 
         from("LICENSE") {
             rename { "${it}_${inputs.properties["archivesName"]}" }
         }
+
+        from({
+            configurations.runtimeClasspath.get()
+                .filter { it.name.startsWith("okio-") }
+                .map { zipTree(it) }
+        })
     }
 
     java {
@@ -64,4 +75,9 @@ tasks {
         options.compilerArgs.add("-Xlint:deprecation")
         options.compilerArgs.add("-Xlint:unchecked")
     }
+
+    withType<Jar> {
+        isZip64 = true
+    }
+
 }

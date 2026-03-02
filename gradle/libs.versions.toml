@@ -12,6 +12,9 @@ loom = "1.14-SNAPSHOT"
 # Meteor (https://github.com/MeteorDevelopment/meteor-client/)
 meteor = "1.21.11-SNAPSHOT"
 
+# Other
+okio = "3.5.0"
+
 # Mods
 
 [libraries]
@@ -22,6 +25,9 @@ fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-l
 
 # Meteor client
 meteor-client = { module = "meteordevelopment:meteor-client", version.ref = "meteor" }
+
+# Other
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 # Mods
 

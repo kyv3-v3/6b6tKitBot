@@ -1,5 +1,13 @@
-name: Publish Development Build
-on: push
+name: Addon CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,18 +25,35 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: 21
 
-      - name: Build with Gradle
-        run: ./gradlew build
+      - name: Build
+        run: ./gradlew clean build --no-daemon
 
-      - name: Release
-        uses: softprops/action-gh-release@v2
+      - name: Resolve main jar
+        id: jar
+        run: |
+          MAIN_JAR=$(find build/libs -maxdepth 1 -type f -name "*.jar" \
+            ! -name "*-sources.jar" \
+            ! -name "*-dev.jar" \
+            ! -name "*-javadoc.jar" \
+            -printf "%T@ %p\n" | sort -nr | head -n1 | cut -d' ' -f2-)
+
+          if [ -z "$MAIN_JAR" ] || [ ! -f "$MAIN_JAR" ]; then
+            echo "Main jar not found."
+            ls -la build/libs || true
+            exit 1
+          fi
+
+          ART_DIR="$RUNNER_TEMP/artifacts"
+          mkdir -p "$ART_DIR"
+          cp "$MAIN_JAR" "$ART_DIR/"
+          echo "jar_path=$ART_DIR/$(basename "$MAIN_JAR")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload main jar artifact
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: snapshot
-          name: Dev Build
-          prerelease: true
-          files: |
-            ./build/libs/*.jar
+          name: addon-main-jar
+          path: ${{ steps.jar.outputs.jar_path }}
+          if-no-files-found: error

@@ -1,24 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "addon-template",
+  "id": "sixb6tkitbot",
   "version": "${version}",
-  "name": "Addon Template",
-  "description": "An addon template for Meteor Client addons.",
+  "name": "6b6tkitbot",
+  "description": "KitBot + utilities addon for Meteor Client.",
+  "license": "MIT",
   "authors": [
-    "seasnail"
+    "gqrl"
   ],
   "contact": {
-    "sources": "https://github.com/MeteorDevelopment/meteor-addon-template"
+    "sources": "https://github.com/gqrl/6b6tkitbot"
   },
-  "icon": "assets/template/icon.png",
+  "icon": "assets/sixb6tkitbot/icon.png",
   "environment": "client",
   "entrypoints": {
     "meteor": [
-      "com.example.addon.AddonTemplate"
+      "com.sixb6tkitbot.SixB6tKitBotAddon"
     ]
   },
   "mixins": [
-    "addon-template.mixins.json"
+    "sixb6tkitbot.mixins.json"
   ],
   "custom": {
     "meteor-client:color": "225,25,25",

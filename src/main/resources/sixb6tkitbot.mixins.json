@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.sixb6tkitbot.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ExampleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
