@@ -1,4 +1,4 @@
-# 6b6tkitbot
+# 6b6tkitbot (Meteor Addon)
 
 Meteor addon for 6b6t kit delivery automation, reconnect recovery, and optional Discord remote control.
 
