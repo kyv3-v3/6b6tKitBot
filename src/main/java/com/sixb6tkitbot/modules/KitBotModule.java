@@ -3691,7 +3691,7 @@ public class KitBotModule extends Module {
 
         warningLog("tp -> target '" + targetPlayer + "' offline, waiting ~" + recheckSeconds + "s");
         if (!activeRequesterPlayer.isBlank()) {
-            sendDirectMessage(activeRequesterPlayer, "KitBot: " + targetPlayer + " offline, riprovo il /tpa tra ~" + recheckSeconds + "s.");
+            sendDirectMessage(activeRequesterPlayer, "KitBot: " + targetPlayer + " is offline, retrying /tpa in ~" + recheckSeconds + "s.");
         }
     }
 
@@ -3941,7 +3941,7 @@ public class KitBotModule extends Module {
         if (now - lastRequesterTpCooldownNoticeAtMs < 15_000L) return;
 
         long leftSeconds = Math.max(1L, leftMs / 1000L);
-        sendDirectMessage(activeRequesterPlayer, "KitBot: tpa in cooldown, riprovo tra " + leftSeconds + "s.");
+        sendDirectMessage(activeRequesterPlayer, "KitBot: /tpa is on cooldown, retrying in " + leftSeconds + "s.");
         lastRequesterTpCooldownNoticeAtMs = now;
     }
 
@@ -4020,12 +4020,12 @@ public class KitBotModule extends Module {
         }
 
         if (requestedKit.isEmpty()) {
-            sendDirectMessage(requester, "KitBot: kit non configurato. Imposta auto-kit-name o auto-kit-request-default-kit.");
+            sendDirectMessage(requester, "KitBot: no kit configured. Set auto-kit-name or auto-kit-request-default-kit.");
             return true;
         }
 
         if (!isStartAllowedForCurrentServer()) {
-            sendDirectMessage(requester, "KitBot: start bloccato, server mismatch (" + requiredServerSubstring.get().trim() + ").");
+            sendDirectMessage(requester, "KitBot: start blocked, server mismatch (" + requiredServerSubstring.get().trim() + ").");
             return true;
         }
 
@@ -4035,7 +4035,7 @@ public class KitBotModule extends Module {
         long lastRequestAt = lastAutoKitRequestAtMs.getOrDefault(senderKey, 0L);
         if (cooldownMs > 0 && now - lastRequestAt < cooldownMs) {
             long leftSec = Math.max(1L, (cooldownMs - (now - lastRequestAt) + 999L) / 1000L);
-            sendDirectMessage(requester, "KitBot: richiesta troppo ravvicinata, riprova tra " + leftSec + "s.");
+            sendDirectMessage(requester, "KitBot: request too soon, retry in " + leftSec + "s.");
             return true;
         }
 
@@ -4043,7 +4043,7 @@ public class KitBotModule extends Module {
             long busyIntervalMs = Math.max(1L, autoKitRequestBusyReplySeconds.get() * 1000L);
             long lastBusyAt = lastAutoKitBusyReplyAtMs.getOrDefault(senderKey, 0L);
             if (now - lastBusyAt >= busyIntervalMs) {
-                sendDirectMessage(requester, "KitBot occupato ora (state=" + state + "), riprova tra poco.");
+                sendDirectMessage(requester, "KitBot is busy right now (state=" + state + "), retry shortly.");
                 lastAutoKitBusyReplyAtMs.put(senderKey, now);
             }
             return true;
@@ -4059,9 +4059,9 @@ public class KitBotModule extends Module {
         lastAutoKitRequestAtMs.put(senderKey, now);
 
         if (running) {
-            sendDirectMessage(requester, "KitBot: consegna avviata kit=" + requestedKit + ", return=" + getReturnStrategyValue() + ".");
+            sendDirectMessage(requester, "KitBot: delivery started kit=" + requestedKit + ", return=" + getReturnStrategyValue() + ".");
         } else {
-            sendDirectMessage(requester, "KitBot: richiesta ricevuta ma non sono riuscito ad avviare il ciclo.");
+            sendDirectMessage(requester, "KitBot: request received but failed to start the cycle.");
         }
 
         return true;

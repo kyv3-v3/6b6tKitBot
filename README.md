@@ -1,12 +1,12 @@
-# KitBot 6b6t (Meteor Addon)
+# 6b6tkitbot (Meteor Addon)
 
-Addon per Meteor Client pensato per 6b6t: delivery kit automatico, recovery dopo disconnect, controllo remoto da Discord.
+Meteor addon focused on 6b6t automation: kit delivery, reconnect recovery, and Discord remote control.
 
-## Requisiti
+## Requirements
 
 - Java 21
-- Meteor Client (snapshot compatibile con 1.21.11)
-- Node.js 20+ (solo se usi il bridge Discord)
+- Meteor Client (snapshot compatible with 1.21.11)
+- Node.js 20+ (only if you use the Discord bridge)
 
 ## Build
 
@@ -14,10 +14,10 @@ Addon per Meteor Client pensato per 6b6t: delivery kit automatico, recovery dopo
 ./gradlew clean build
 ```
 
-Jar generato in `build/libs/`.
-Metti il jar in `mods/` insieme a Meteor.
+The jar is generated in `build/libs/`.
+Put the jar in `mods/` with Meteor.
 
-## Setup rapido in gioco
+## Quick In-Game Setup
 
 ```text
 .kitbot preset6b6t competitive
@@ -28,41 +28,41 @@ Metti il jar in `mods/` insieme a Meteor.
 .kitbot auto start
 ```
 
-Controllo stato:
+Status check:
 
 ```text
 .kitbot status
 ```
 
-## Discord (opzionale)
+## Discord (Optional)
 
-La cartella bot è `discord-bot/`.
+Bot folder: `discord-bot/`.
 
-Configurazione minima lato addon (`KitBot -> Control`):
+Minimum addon-side config (`KitBot -> Control`):
 
 - `discord-control` = ON
-- `discord-control-token` = secret condiviso col bot
-- `discord-bot-directory` = path a `discord-bot`
+- `discord-control-token` = shared secret with the bot
+- `discord-bot-directory` = path to `discord-bot`
 - `discord-bot-start-command` = `npm start`
 
-Configurazione bot direttamente dall'addon (niente dati hardcoded):
+Bot config from addon (no hardcoded secrets):
 
 - `discord-bot-token`
 - `discord-bot-client-id`
-- `discord-bot-guild-id` (opzionale)
-- `discord-bot-allowed-user-ids` (opzionale)
-- `discord-bot-allowed-role-ids` (opzionale)
-- `auto-sync-discord-bot-env` (consigliato ON)
+- `discord-bot-guild-id` (optional)
+- `discord-bot-allowed-user-ids` (optional)
+- `discord-bot-allowed-role-ids` (optional)
+- `auto-sync-discord-bot-env` (recommended ON)
 
-Dopo aver cambiato questi valori:
+After changing these values:
 
 ```text
 .kitbot discordrefresh
 ```
 
-`discordrefresh` fa sync di `discord-bot/.env` e riavvia il processo bot.
+`discordrefresh` syncs `discord-bot/.env` and restarts the bot process.
 
-Se non usi autostart:
+If you do not use autostart:
 
 ```bash
 cd discord-bot
@@ -70,9 +70,9 @@ npm install
 npm start
 ```
 
-Comando Discord: `/kitbot` (pannello a bottoni).
+Discord command: `/kitbot` (button panel).
 
-## Comandi essenziali
+## Essential Commands
 
 ```text
 .kitbot start <player> <kit>
@@ -93,18 +93,18 @@ Comando Discord: `/kitbot` (pannello a bottoni).
 .kitbot discordrefresh
 ```
 
-## Sicurezza
+## Security
 
-`discord-bot/.env` è locale ed è ignorato da git.
-Non committare token reali.
+`discord-bot/.env` is local and gitignored.
+Do not commit real tokens.
 
 ## CI/Release
 
-- `Addon CI`: build su `push`/`pull_request`
-- `Addon Release`: su `main` + `workflow_dispatch`, pubblica release GitHub
-- Asset release: solo jar principale
+- `Addon CI`: build on `push`/`pull_request`
+- `Addon Release`: on `main` + `workflow_dispatch`, publishes GitHub releases
+- Release asset: main jar only
 
 ## License
 
 MIT.
-Uso/modifica/distribuzione permessi, ma va mantenuto il notice di copyright/licenza.
+Use, modify, and distribute freely, but keep copyright/license notices.
