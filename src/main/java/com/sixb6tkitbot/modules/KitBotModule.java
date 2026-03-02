@@ -12,6 +12,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.misc.AutoReconnect;
 import meteordevelopment.meteorclient.systems.modules.player.AutoEat;
+import meteordevelopment.meteorclient.systems.modules.player.AutoRespawn;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
@@ -159,21 +160,21 @@ public class KitBotModule extends Module {
     private final Setting<Boolean> debug = sgGeneral.add(new BoolSetting.Builder()
         .name("debug")
         .description("Verbose debug logging.")
-        .defaultValue(false)
+        .defaultValue(true)
         .build()
     );
 
     private final Setting<Boolean> stopIfTargetNotInRange = sgGeneral.add(new BoolSetting.Builder()
         .name("stop-if-target-missing")
         .description("Stop the bot if target is never in drop range. If disabled returns home and continues.")
-        .defaultValue(false)
+        .defaultValue(true)
         .build()
     );
 
     private final Setting<Boolean> stopAfterSuccess = sgGeneral.add(new BoolSetting.Builder()
         .name("stop-after-success")
         .description("Stop KitBot after one successful delivery cycle.")
-        .defaultValue(false)
+        .defaultValue(true)
         .build()
     );
 
@@ -462,6 +463,13 @@ public class KitBotModule extends Module {
     private final Setting<Boolean> enableMeteorAutoReconnect = sgRecovery.add(new BoolSetting.Builder()
         .name("enable-meteor-auto-reconnect")
         .description("Automatically enables Meteor Auto Reconnect when KitBot activates.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Boolean> enableMeteorAutoRespawn = sgRecovery.add(new BoolSetting.Builder()
+        .name("enable-meteor-auto-respawn")
+        .description("Automatically enables Meteor Auto Respawn when KitBot activates.")
         .defaultValue(true)
         .build()
     );
@@ -1016,6 +1024,7 @@ public class KitBotModule extends Module {
     @Override
     public void onActivate() {
         ensureAutoReconnectEnabled();
+        ensureAutoRespawnEnabled();
 
         if (running && reconnectResumePending) {
             beginReconnectRecovery();
@@ -1066,6 +1075,7 @@ public class KitBotModule extends Module {
             return;
         }
         ensureAutoReconnectEnabled();
+        ensureAutoRespawnEnabled();
         ensureAutoEatEnabledAndConfigured();
 
         String target = player == null ? "" : player.trim();
@@ -1346,12 +1356,14 @@ public class KitBotModule extends Module {
         returnHomeWhenTargetOfflineAfterTp.set(true);
 
         returnStrategy.set(ReturnStrategy.KILL);
-        stopIfTargetNotInRange.set(false);
-        stopAfterSuccess.set(false);
+        debug.set(true);
+        stopIfTargetNotInRange.set(true);
+        stopAfterSuccess.set(true);
         enableAutoEatOnStart.set(true);
         applyAutoEatPresetOnStart.set(true);
 
         enableMeteorAutoReconnect.set(true);
+        enableMeteorAutoRespawn.set(true);
         enableLobbyRecovery.set(true);
         enable6b6tExclusiveRecovery.set(true);
         lobbyDetectTicks.set(80);
@@ -4372,6 +4384,16 @@ public class KitBotModule extends Module {
         if (autoReconnect != null && !autoReconnect.isActive()) {
             autoReconnect.enable();
             actionLog("reconnect -> enabled Meteor Auto Reconnect");
+        }
+    }
+
+    private void ensureAutoRespawnEnabled() {
+        if (!enableMeteorAutoRespawn.get()) return;
+
+        AutoRespawn autoRespawn = Modules.get().get(AutoRespawn.class);
+        if (autoRespawn != null && !autoRespawn.isActive()) {
+            autoRespawn.enable();
+            actionLog("respawn -> enabled Meteor Auto Respawn");
         }
     }
 
