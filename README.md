@@ -1,68 +1,131 @@
-# 6b6tkitbot (Meteor Addon)
+# 6b6tkitbot
 
-Meteor addon focused on 6b6t automation: kit delivery, reconnect recovery, and Discord remote control.
+Meteor addon for 6b6t kit delivery automation, reconnect recovery, and optional Discord remote control.
+
+## How KitBot Works
+
+When running, KitBot loops through this flow:
+
+1. Scan nearby containers.
+2. Find and take the configured kit item(s).
+3. Send `/tpa` to the target player.
+4. Wait for TP confirmation and target range.
+5. Drop the kit.
+6. Return using `/kill` (default) or `/home`.
+7. Stop or continue based on your settings.
+
+Important defaults:
+
+- `return-strategy`: `kill`
+- `stop-after-success`: `true`
+- `stop-if-target-missing`: `true`
+- `debug`: `true`
+- Meteor `Auto Respawn`: enabled automatically when KitBot activates
 
 ## Requirements
 
-- Java 21
-- Meteor Client (snapshot compatible with 1.21.11)
-- Node.js 20+ (only if you use the Discord bridge)
+- Java 21+
+- Meteor Client (1.21.11 snapshot target)
+- Node.js 20+ (only for Discord bridge)
 
-## Build
+## Build and Install
 
 ```bash
 ./gradlew clean build
 ```
 
-The jar is generated in `build/libs/`.
-Put the jar in `mods/` with Meteor.
+Output jar: `build/libs/`
 
-## Quick In-Game Setup
+Put the jar in your Minecraft `mods/` folder (with Meteor).
+
+## Quick Start (6b6t)
+
+Set a recommended baseline:
 
 ```text
 .kitbot preset6b6t competitive
-.kitbot setautotarget <nick>
+```
+
+Set your target and kit name:
+
+```text
+.kitbot setautotarget <player>
 .kitbot setautokit crystal|totem
+```
+
+Choose return mode (`kill` is best for saving TP cooldown):
+
+```text
 .kitbot setreturnmode kill
+```
+
+Enable automation and arm it:
+
+```text
 .kitbot auto on
 .kitbot auto start
 ```
 
-Status check:
+Check status:
 
 ```text
 .kitbot status
 ```
 
+## Manual vs Auto Usage
+
+Single manual delivery:
+
+```text
+.kitbot start <player> <kit>
+```
+
+Stop immediately:
+
+```text
+.kitbot stop
+```
+
+Continuous mode (instead of stopping after one success):
+
+```text
+.kitbot stopaftersuccess off
+.kitbot auto on
+.kitbot auto start
+```
+
+## Common Commands
+
+```text
+.kitbot status
+.kitbot stats
+.kitbot stats reset
+.kitbot setcooldowns <tpaSec> <homeSec>
+.kitbot cooldownstatus
+.kitbot setreturnmode kill|home
+.kitbot debug on|off
+.kitbot stopaftersuccess on|off
+.kitbot panic
+```
+
 ## Discord (Optional)
 
-Bot folder: `discord-bot/`.
+`discord-bot/` provides a `/kitbot` button panel for remote control.
 
-Minimum addon-side config (`KitBot -> Control`):
+Minimum KitBot control settings:
 
 - `discord-control` = ON
-- `discord-control-token` = shared secret with the bot
+- `discord-control-token` = shared token
 - `discord-bot-directory` = path to `discord-bot`
 - `discord-bot-start-command` = `npm start`
 
-Bot config from addon (no hardcoded secrets):
-
-- `discord-bot-token`
-- `discord-bot-client-id`
-- `discord-bot-guild-id` (optional)
-- `discord-bot-allowed-user-ids` (optional)
-- `discord-bot-allowed-role-ids` (optional)
-- `auto-sync-discord-bot-env` (recommended ON)
-
-After changing these values:
+After editing Discord settings in the addon:
 
 ```text
 .kitbot discordrefresh
 ```
 
-`discordrefresh` syncs `discord-bot/.env` and restarts the bot process.
-
-If you do not use autostart:
+Manual bot start:
 
 ```bash
 cd discord-bot
@@ -70,41 +133,18 @@ npm install
 npm start
 ```
 
-Discord command: `/kitbot` (button panel).
+## Troubleshooting
 
-## Essential Commands
-
-```text
-.kitbot start <player> <kit>
-.kitbot stop
-.kitbot status
-.kitbot auto status|on|off|start
-.kitbot setautotarget <player>
-.kitbot setautokit <kit|kit2>
-.kitbot setreturnmode kill|home
-.kitbot setcooldowns <tpaSec> <homeSec>
-.kitbot cooldownstatus
-.kitbot targetstatus
-.kitbot retrystatus
-.kitbot retryreset
-.kitbot panic
-.kitbot discordstatus
-.kitbot discordenv status|sync
-.kitbot discordrefresh
-```
+- KitBot does not start: check server filter (`6b6t.org`) and target/kit values.
+- TP seems blocked: run `.kitbot cooldownstatus` and increase cooldowns if needed.
+- Bot stops after one run: this is expected with `stop-after-success=true`.
+- Discord not responding: verify token match and run `.kitbot discordstatus`.
 
 ## Security
 
-`discord-bot/.env` is local and gitignored.
-Do not commit real tokens.
-
-## CI/Release
-
-- `Addon CI`: build on `push`/`pull_request`
-- `Addon Release`: on `main` + `workflow_dispatch`, publishes GitHub releases
-- Release asset: main jar only
+- `discord-bot/.env` is gitignored.
+- Never commit real tokens.
 
 ## License
 
 MIT.
-Use, modify, and distribute freely, but keep copyright/license notices.
